@@ -64,7 +64,9 @@ const defsObj = {
     DEV: !isProd,
     TEST: process.env.BABEL_ENV === 'test',
     VM_VER: getVersion(),
-    VM_VER_COMMIT: gitDescribe().replace(/^[^-]+(?:-\d+(-)g)?/, '$1'), // "-6b78bbd" or ""
+    // fork: release builds show their own tag ("-github.5"), not the previous one from git describe
+    VM_VER_COMMIT: process.env.FORK_RELEASE ? process.env.FORK_RELEASE.replace(/^[^-]+/, '')
+      : gitDescribe().replace(/^[^-]+(?:-\d+(-)g)?/, '$1'), // "-6b78bbd" or ""
   }).map(([k, v]) => ['__.' + k, /string|object/.test(typeof v) ? JSON.stringify(v) : v])),
   __VUE_OPTIONS_API__: true,
   __VUE_PROD_DEVTOOLS__: false,
