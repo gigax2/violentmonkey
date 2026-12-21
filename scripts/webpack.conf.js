@@ -60,6 +60,7 @@ const defsObj = {
     PUBLIC_LIB: PUBLIC_LIB + '/',
     CODEMIRROR_THEMES: getCodeMirrorThemes(),
     DEBUG: +process.env.DEBUG,
+    FORK_RELEASE: process.env.FORK_RELEASE || '', // fork: see fork-self-reload.js
     DEV: !isProd,
     TEST: process.env.BABEL_ENV === 'test',
     VM_VER: getVersion(),

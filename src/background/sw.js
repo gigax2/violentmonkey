@@ -10,6 +10,7 @@ import { checkRemove, getData } from './utils/db';
 import { addOwnCommands, init } from './utils/init';
 import { removeNotification } from './utils/notifications';
 import { getAllOptions } from './utils/options';
+import { initForkSelfReload } from './utils/fork-self-reload';
 import { initPopup } from './utils/popup-tracker';
 import { resolveVirtualUrl } from './utils/tab-redirector';
 import { getDomain } from './utils/tld';
@@ -70,6 +71,8 @@ global.oninstall = evt => {
     source: 'network',
   });
 };
+
+initForkSelfReload();
 
 global.onmessage = onClientMessage.bind(null, handleCommandMessage);
 

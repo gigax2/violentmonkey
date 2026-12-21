@@ -32,8 +32,17 @@ The stored script URLs stay as written; only the request is rewritten. A tempora
 - `src/common/options-defaults.js`: `githubToken` option.
 - `src/options/views/tab-settings/index.vue`: the settings field.
 - `src/options/views/tab-settings/vm-export.vue`: excludes the token from exports.
+- `src/background/utils/popup-tracker.js`: fix for an upstream popup crash (`reading 'length'`) on pages without matching scripts after a background restart.
+
+### Automatic updates on Windows (Edge/Chrome, unpacked)
+
+Edge and Chrome never update an unpacked extension by themselves, so the fork has two parts:
+
+- `tools/windows-updater/`: run `Install.cmd` once. It registers the scheduled task *Violentmonkey GitHub updater* (at logon and every 6 hours), which downloads the latest release's `…-chrome-edge.zip` into `%LOCALAPPDATA%\Violentmonkey-GitHub` when its tag differs from that folder's `fork-release.txt`. Load the extension from that folder. Log: `%LOCALAPPDATA%\Violentmonkey-GitHub-update.log`.
+- `src/background/utils/fork-self-reload.js`: each release build bakes its tag into the service worker and ships it in `fork-release.txt`. The updater copies that file last; at most 10 minutes later (or on the next service worker start) the running extension sees a different tag on disk and calls `chrome.runtime.reload()`, so Edge loads the new files as a whole. Needs Developer mode, which *Load unpacked* requires anyway.
 
 **Build:** `pnpm install`, then `pnpm build:mv3` (Chrome/Edge → `dist-mv3`) or `pnpm build` (Firefox → `dist`).
+**Release:** `scripts/fork-release.sh vX.Y.Z-github.N` builds both with the tag baked in and writes the zips to `release/`; attach them to a GitHub release with that tag.
 
 ---
 

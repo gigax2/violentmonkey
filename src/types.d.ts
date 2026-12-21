@@ -514,6 +514,7 @@ declare var __: {
   BG: boolean,
   CODEMIRROR_THEMES: string;
   DEBUG: boolean,
+  FORK_RELEASE: string,
   DEV: boolean,
   /** An extension context with full access to chrome API i.e. not offscreen, content */
   EXT: boolean,
