@@ -39,7 +39,7 @@ The stored script URLs stay as written; only the request is rewritten. A tempora
 
 Edge and Chrome never update an unpacked extension by themselves, so the fork has two parts:
 
-- `tools/windows-updater/`: run `Install.cmd` once. It registers the scheduled task *Violentmonkey GitHub updater* (every 6 hours, catching up after the PC was off), which downloads the latest release's `…-chrome-edge.zip` into `%LOCALAPPDATA%\Violentmonkey-GitHub` when its tag differs from that folder's `fork-release.txt`. Load the extension from that folder. Log: `%LOCALAPPDATA%\Violentmonkey-GitHub-update.log`.
+- `tools/windows-updater/`: run `Install.cmd` once. It registers the scheduled task *Violentmonkey GitHub updater* (every 6 hours, catching up after the PC was off), which downloads the latest release's `…-chrome-edge.zip` into the folder Edge/Chrome loads the unpacked Violentmonkey from (looked up in the browser profile; `Install.ps1 -Target <folder>` to choose) when its tag differs from that folder's `fork-release.txt`. Keep that folder where it is: a different path gives the extension a new ID without your scripts. Log: `%LOCALAPPDATA%\Violentmonkey-GitHub-update.log`.
 - `src/background/utils/fork-self-reload.js`: each release build bakes its tag into the service worker and ships it in `fork-release.txt`. The updater copies that file last; at most 10 minutes later (or on the next service worker start) the running extension sees a different tag on disk and calls `chrome.runtime.reload()`, so Edge loads the new files as a whole. Needs Developer mode, which *Load unpacked* requires anyway.
 
 **Build:** `pnpm install`, then `pnpm build:mv3` (Chrome/Edge → `dist-mv3`) or `pnpm build` (Firefox → `dist`).
