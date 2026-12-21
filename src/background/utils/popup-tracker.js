@@ -53,7 +53,8 @@ export async function initPopup() {
       failure = __.MV3 && state
         ? [state.stack || state, 'infoUrl', extensionDetailsUrl]
         : getFailureReason('');
-    } else if (reset && (reset = cachedSetPopup[0][0])[SCRIPTS].length) {
+    } else if (reset && (reset = cachedSetPopup[0][0])?.[SCRIPTS]?.length) {
+      // Fork fix: SCRIPTS is absent when no script matches the page (upstream threw here)
       /* We also show this after the background script is reloaded inside devtools, which keeps
          the content script connected, but breaks GM_xxxValue, GM_xhr, and so on. */
       failure = [i18n('failureReasonRestarted'), IS_APPLIED];
