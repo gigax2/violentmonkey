@@ -1,4 +1,41 @@
-# Violentmonkey
+# Violentmonkey (fork: GitHub token for private repos)
+
+> **This is a fork** of [violentmonkey/violentmonkey](https://github.com/violentmonkey/violentmonkey) with one addition:
+> a **GitHub token for private repos** setting, so scripts can be installed and auto-updated from private GitHub repositories.
+> Downloads: [Releases](https://github.com/gigax2/violentmonkey/releases).
+
+## What the fork changes
+
+**Setting:** Options → Settings → Update → *GitHub token for private repos*. Use a classic token with `repo` scope or a fine-grained token with read access to *Contents* of the repos you need.
+
+**Supported URLs** (as `@downloadURL`/`@updateURL`, `@require`, `@resource`, or install links):
+
+| URL | How it is fetched |
+| --- | --- |
+| `https://raw.githubusercontent.com/OWNER/REPO/REF/PATH` | directly, with the token |
+| `https://github.com/OWNER/REPO/raw/REF/PATH` and `/blob/REF/PATH` | rewritten to `raw.githubusercontent.com` |
+| `https://github.com/OWNER/REPO/releases/download/TAG/FILE` | asset looked up via the releases API |
+| `https://github.com/OWNER/REPO/releases/latest/download/FILE` | latest release looked up via the API |
+| `https://api.github.com/...` | directly, with the token |
+
+The stored script URLs stay as written; only the request is rewritten. A temporary `?token=` from GitHub's *Raw* button is dropped in favor of the saved token, so updates keep working after it expires.
+
+**Security**
+- The token is sent only to `github.com`, `raw.githubusercontent.com` and `api.github.com`, for requests made by the extension itself (installs, update checks, `@require`/`@resource`). It is never added to `GM_xmlhttpRequest` or exposed to userscripts.
+- Release asset downloads redirect to a storage host; the browser drops the `Authorization` header on that cross-origin redirect.
+- URLs with their own credentials (`https://user:pass@...`) are left alone.
+- The token is left out of backup exports (`Export to zip`).
+
+**Code**
+- `src/background/utils/github-auth.js`: URL rewriting and headers.
+- `src/background/utils/url.js`: `request()` calls it for every extension download.
+- `src/common/options-defaults.js`: `githubToken` option.
+- `src/options/views/tab-settings/index.vue`: the settings field.
+- `src/options/views/tab-settings/vm-export.vue`: excludes the token from exports.
+
+**Build:** `pnpm install`, then `pnpm build:mv3` (Chrome/Edge → `dist-mv3`) or `pnpm build` (Firefox → `dist`).
+
+---
 
 [![Chrome Web Store](https://img.shields.io/chrome-web-store/v/jinjaccalgkegednnccohejagnlnfdag.svg)](https://chrome.google.com/webstore/detail/violentmonkey/jinjaccalgkegednnccohejagnlnfdag)
 [![Firefox Add-ons](https://img.shields.io/amo/v/violentmonkey.svg)](https://addons.mozilla.org/firefox/addon/violentmonkey)
