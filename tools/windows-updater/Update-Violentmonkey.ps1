@@ -9,7 +9,7 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 # Windows PowerShell 5.1 may default to TLS 1.0, which GitHub refuses
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-$log = Join-Path (Split-Path $Target) 'Violentmonkey-GitHub-update.log'
+$log = Join-Path $env:LOCALAPPDATA 'Violentmonkey-GitHub-update.log'
 function Log($msg) {
   $line = '{0:yyyy-MM-dd HH:mm:ss} {1}' -f (Get-Date), $msg
   Add-Content -Path $log -Value $line
