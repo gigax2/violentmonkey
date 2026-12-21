@@ -7,6 +7,7 @@ export const kFiltersPopup = 'filtersPopup';
 export const kFindUrls = 'findUrls';
 export const kGmCookieHttpOnly = 'gmCookieHttpOnly';
 export const kGmDownloadViaApi = 'gmDownloadViaApi';
+export const kGithubToken = 'githubToken';
 export const kKillTrailingSpaceOnSave = 'killTrailingSpaceOnSave';
 export const kMcpHideTabTitle = 'mcpHideTabTitle';
 export const kMcpTabUrl = 'mcpTabUrl';
@@ -49,6 +50,8 @@ export default {
   [kUpdateEnabledScriptsOnly]: true,
   [kGmCookieHttpOnly]: false,
   [kGmDownloadViaApi]: false,
+  /** Fork: token for installing/updating scripts from private GitHub repos */
+  [kGithubToken]: '',
   [kMcpHideTabTitle]: false,
   /** @type {'hidden' | 'path' | 'query' | 'full'} the last part to keep;
    * no fragment by default as it may contain a secret e.g. on E2EE sites */

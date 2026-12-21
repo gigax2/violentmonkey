@@ -46,6 +46,17 @@
         <setting-check name="notifyUpdates" :label="i18n('labelNotifyUpdates')" />
         <setting-check name="notifyUpdatesGlobal" :label="i18n('labelNotifyUpdatesGlobal')" />
       </div>
+      <div class="ml-2c flex flex-col">
+        <label>
+          <span>GitHub token for private repos</span>
+          <input type="password" class="ml-1" autocomplete="off" spellcheck="false"
+                 placeholder="ghp_… or github_pat_…" :value="githubToken"
+                 @change="onGithubTokenChange">
+        </label>
+        <small class="vm-github-hint">Sent only to github.com, raw.githubusercontent.com and
+          api.github.com when installing or updating scripts (incl. @require/@resource).
+          Needs read access to repository contents. Not included in exports.</small>
+      </div>
     </section>
     <section class="mb-2c">
       <h3 v-text="i18n('labelBackupMaintenance')" :class="{bright: store.isEmpty === 1}"/>
@@ -177,7 +188,7 @@ import VmDateInfo from './vm-date-info';
 import { kbdTypable } from '@/common/keyboard';
 import hookSetting from '@/common/hook-setting';
 import { sendCmdDirectly } from '@/common/messaging';
-import { DEFAULT_UPDATE_CRON } from '@/common/options-defaults';
+import { DEFAULT_UPDATE_CRON, kGithubToken } from '@/common/options-defaults';
 
 const $el = ref();
 const dlApi = ref();
@@ -185,6 +196,7 @@ const granting = ref();
 const settings = reactive({});
 const expose = ref();
 const updateMode = ref('disabled');
+const githubToken = ref('');
 let revokers;
 
 onActivated(() => {
@@ -192,6 +204,7 @@ onActivated(() => {
   revokers = [
     keyboardService.register('ctrlcmd-KeyS', ctrlS, { condition: kbdTypable }),
     ...hookSettingsForUI(items, settings, watch, 50),
+    hookSetting(kGithubToken, value => { githubToken.value = value || ''; }),
     hookSetting(kUpdateCron, value => {
       const schedule = value || '';
       updateMode.value = !schedule ? 'disabled'
@@ -205,6 +218,9 @@ onDeactivated(() => {
   revokers.forEach(r => r());
   revokers = null;
 });
+function onGithubTokenChange({ target: { value } }) {
+  options.set(kGithubToken, value.trim());
+}
 function onUpdateModeChange({ target: { value } }) {
   updateMode.value = value;
   if (value === 'disabled') options.set(kUpdateCron, '');
@@ -235,6 +251,10 @@ async function requestDownloadsPermission(evt) {
   }
   h1 {
     margin-top: 0;
+  }
+  .vm-github-hint {
+    opacity: .7;
+    max-width: 40em;
   }
   summary.h3 {
     cursor: pointer;

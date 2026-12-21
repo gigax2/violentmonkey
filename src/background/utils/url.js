@@ -1,8 +1,9 @@
-import { isCdnUrlRe, isDataUri, isRemote, keepAlive, tryUrl, promiseResolvers } from '@/common';
+import { isCdnUrlRe, isDataUri, isRemote, keepAlive, noop, tryUrl, promiseResolvers } from '@/common';
 import { NO_CACHE, VM_HOME } from '@/common/consts';
 import { extensionOrigin, extensionRoot } from '@/common/consts-ext';
 import limitConcurrency from '@/common/limit-concurrency';
 import { makeRaw } from '@/common/string';
+import { githubAuth } from './github-auth';
 import { addOwnCommands } from './init';
 import callOffscreen from './offscreen';
 import { testBlacklistNet } from './tester';
@@ -56,7 +57,13 @@ export async function request(url, options = {}) {
         accept && { accept })
       : headers,
   });
-  const urlNoAuth = auth ? scheme + hostname + urlTail : url;
+  let urlNoAuth = auth ? scheme + hostname + urlTail : url;
+  // Fork: GitHub token for scripts in private repos, skipped when the URL has its own credentials
+  const gh = !auth && await githubAuth(urlNoAuth, init.headers).catch(noop);
+  if (gh) {
+    urlNoAuth = gh.url;
+    init.headers = gh.headers;
+  }
   const loadMethod = binaryTypes[responseType]
     || (responseType === 'json' ? responseType : 'text');
   const keeper = __.MV3 && keepAlive();

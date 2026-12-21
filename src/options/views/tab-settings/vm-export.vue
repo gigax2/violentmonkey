@@ -59,6 +59,7 @@ async function exportData() {
   };
   const files = {};
   delete vm.settings.sync;
+  delete vm.settings.githubToken;
   if (withValues) vm.values = vmValues;
   for (const item of items) {
     const { code, values, /**@type{VMScript}*/...script } = item;
