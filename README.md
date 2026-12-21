@@ -32,6 +32,7 @@ The stored script URLs stay as written; only the request is rewritten. A tempora
 - `src/common/options-defaults.js`: `githubToken` option.
 - `src/options/views/tab-settings/index.vue`: the settings field.
 - `src/options/views/tab-settings/vm-export.vue`: excludes the token from exports.
+- `src/background/utils/tab-redirector.js`: opening a `.user.js` link from GitHub's *Raw* button (`github.com/OWNER/REPO/raw/refs/heads/BRANCH/…`) or from a subfolder now shows the install page instead of the plain text.
 - `src/background/utils/popup-tracker.js`: fix for an upstream popup crash (`reading 'length'`) on pages without matching scripts after a background restart.
 
 ### Automatic updates on Windows (Edge/Chrome, unpacked)

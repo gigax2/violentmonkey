@@ -64,13 +64,13 @@ const whitelistRe = regex('i')`^https://(
   update\.(greas|sleaz)yfork\.(org|cc)/scripts(/\d+)?| # old version part is optional
   openuserjs\.org/install/[^\/]*|
   github\.com/[^\/]*/[^\/]*/(
-    raw/[^\/]*|
+    raw(/[^\/]+)+| # fork: also raw/refs/heads/BRANCH and subfolders (GitHub's "Raw" button)
     releases/(
       download/[^\/]* |
       latest/download
     )
   )|
-  raw\.githubusercontent\.com(/[^\/]*){3}|
+  raw\.githubusercontent\.com(/[^\/]+){3,}| # fork: also refs/heads/BRANCH and subfolders
   gist\.github\.com/.*?
 )/[^\/]*?\.user\.js  ([?#]|$)`;
 const blacklistRe = regex('i')`^https?://(
