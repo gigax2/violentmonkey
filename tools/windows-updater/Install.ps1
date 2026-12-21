@@ -1,5 +1,5 @@
 # Fork: installs the Violentmonkey GitHub updater for the current Windows user.
-# Finds the folder Edge/Chrome loads the unpacked Violentmonkey from (moving it would give the
+# Finds the folder Brave/Edge/Chrome loads the unpacked Violentmonkey from (moving it would give the
 # extension a new ID and lose its scripts), copies the updater to
 # %LOCALAPPDATA%\Violentmonkey-GitHub-updater and registers a scheduled task that updates that
 # folder every 6 hours. Run again to update it. Optional: -Target <folder> to skip the search.
@@ -8,9 +8,12 @@ $ErrorActionPreference = 'Stop'
 
 function Find-UnpackedViolentmonkey {
   $roots = @(
-    (Join-Path $env:LOCALAPPDATA 'Microsoft\Edge\User Data'),
-    (Join-Path $env:LOCALAPPDATA 'Google\Chrome\User Data')
-  ) | Where-Object { Test-Path $_ }
+    'BraveSoftware\Brave-Browser\User Data',
+    'Microsoft\Edge\User Data',
+    'Google\Chrome\User Data',
+    'Chromium\User Data',
+    'Vivaldi\User Data'
+  ) | ForEach-Object { Join-Path $env:LOCALAPPDATA $_ } | Where-Object { Test-Path $_ }
   $found = @()
   foreach ($root in $roots) {
     $prefs = Get-ChildItem -Path $root -Recurse -Depth 1 -File -ErrorAction SilentlyContinue |
@@ -34,8 +37,8 @@ function Find-UnpackedViolentmonkey {
 if (-not $Target) {
   $candidates = @(Find-UnpackedViolentmonkey)
   if ($candidates.Count -eq 0) {
-    throw ("No unpacked Violentmonkey found in Edge or Chrome. Load it via 'Load unpacked' " +
-      "in edge://extensions first, then run this again.")
+    throw ("No unpacked Violentmonkey found in Brave, Edge, Chrome, Chromium or Vivaldi. " +
+      "Load it via 'Load unpacked' first, or run: Install.ps1 -Target <folder>")
   }
   if ($candidates.Count -gt 1) {
     Write-Host 'Several unpacked Violentmonkey folders are loaded:'
