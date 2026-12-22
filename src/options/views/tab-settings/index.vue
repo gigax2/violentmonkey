@@ -47,12 +47,18 @@
         <setting-check name="notifyUpdatesGlobal" :label="i18n('labelNotifyUpdatesGlobal')" />
       </div>
       <div class="ml-2c flex flex-col">
-        <label>
-          <span>GitHub token for private repos</span>
-          <input type="password" class="ml-1" autocomplete="off" spellcheck="false"
-                 placeholder="ghp_… or github_pat_…" :value="githubToken"
-                 @change="onGithubTokenChange">
-        </label>
+        <!-- fork: save + validity check of the GitHub token -->
+        <div class="vm-github-save">
+          <label>
+            <span>GitHub token for private repos</span>
+            <input type="password" class="ml-1" autocomplete="off" spellcheck="false"
+                   placeholder="ghp_… or github_pat_…" v-model="githubDraft"
+                   @input="githubStatus = null" @keydown.enter.prevent="saveGithubToken">
+          </label>
+          <button class="ml-1" @click="saveGithubToken" :disabled="githubChecking"
+                  v-text="githubDraft.trim() === githubToken ? 'Check' : 'Save'"/>
+        </div>
+        <span v-if="githubStatus" :class="githubStatus.cls" v-text="githubStatus.text"/>
         <small class="vm-github-hint">Sent only to github.com, raw.githubusercontent.com and
           api.github.com when installing or updating scripts (incl. @require/@resource).
           Needs read access to repository contents. Not included in exports.</small>
@@ -197,6 +203,9 @@ const settings = reactive({});
 const expose = ref();
 const updateMode = ref('disabled');
 const githubToken = ref('');
+const githubDraft = ref('');
+const githubChecking = ref(false);
+const githubStatus = ref();
 let revokers;
 
 onActivated(() => {
@@ -204,7 +213,7 @@ onActivated(() => {
   revokers = [
     keyboardService.register('ctrlcmd-KeyS', ctrlS, { condition: kbdTypable }),
     ...hookSettingsForUI(items, settings, watch, 50),
-    hookSetting(kGithubToken, value => { githubToken.value = value || ''; }),
+    hookSetting(kGithubToken, value => { githubToken.value = githubDraft.value = value || ''; }),
     hookSetting(kUpdateCron, value => {
       const schedule = value || '';
       updateMode.value = !schedule ? 'disabled'
@@ -218,8 +227,51 @@ onDeactivated(() => {
   revokers.forEach(r => r());
   revokers = null;
 });
-function onGithubTokenChange({ target: { value } }) {
-  options.set(kGithubToken, value.trim());
+// fork: saves the token, then asks GitHub whether it is valid
+async function saveGithubToken() {
+  const token = githubDraft.value.trim();
+  githubDraft.value = token;
+  if (token !== githubToken.value) {
+    githubToken.value = token;
+    options.set(kGithubToken, token);
+  }
+  if (!token) {
+    githubStatus.value = { text: 'Saved (no token).', cls: '' };
+    return;
+  }
+  githubChecking.value = true;
+  githubStatus.value = { text: 'Checking…', cls: '' };
+  githubStatus.value = await checkGithubToken(token);
+  githubChecking.value = false;
+}
+async function checkGithubToken(token) {
+  let res;
+  try {
+    res = await fetch('https://api.github.com/user', {
+      cache: 'no-store',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+      },
+    });
+  } catch (e) {
+    return { text: `Saved, but GitHub could not be reached (${e.message || e}).`, cls: 'vm-github-warn' };
+  }
+  if (res.status === 401) {
+    return { text: 'Saved, but GitHub rejects this token (wrong, expired or revoked).', cls: 'vm-github-bad' };
+  }
+  if (!res.ok) {
+    return { text: `Saved, but GitHub answered HTTP ${res.status}.`, cls: 'vm-github-warn' };
+  }
+  const { login } = await res.json().catch(() => ({}));
+  const exp = res.headers.get('github-authentication-token-expiration');
+  return {
+    text: `Saved. Token is valid${login ? ` for ${login}` : ''}${
+      exp ? `, expires ${exp.slice(0, 10)}` : ''
+    }.`,
+    cls: 'vm-github-ok',
+  };
 }
 function onUpdateModeChange({ target: { value } }) {
   updateMode.value = value;
@@ -252,6 +304,13 @@ async function requestDownloadsPermission(evt) {
   h1 {
     margin-top: 0;
   }
+  .vm-github-save {
+    display: flex;
+    align-items: center;
+  }
+  .vm-github-ok { color: #2a9d3a; }
+  .vm-github-warn { color: #c98a00; }
+  .vm-github-bad { color: #d33; }
   .vm-github-hint {
     opacity: .7;
     max-width: 40em;
