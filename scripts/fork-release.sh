@@ -12,6 +12,8 @@ cd "$(dirname "$0")/.."
 mkdir -p "$OUT"
 FORK_RELEASE="$TAG" pnpm build:mv3
 echo "$TAG" > dist-mv3/fork-release.txt
+# Android (Vivaldi loads the unzipped folder from Documents): keeps the icons out of gallery apps
+: > dist-mv3/.nomedia
 FORK_RELEASE="$TAG" pnpm build
 echo "$TAG" > dist/fork-release.txt
 python3 -c "

@@ -43,7 +43,7 @@ Edge and Chrome never update an unpacked extension by themselves, so the fork ha
 - `src/background/utils/fork-self-reload.js`: each release build bakes its tag into the service worker and ships it in `fork-release.txt`. The updater copies that file last; at most 10 minutes later (or on the next service worker start) the running extension sees a different tag on disk and calls `chrome.runtime.reload()`, so Edge loads the new files as a whole. Needs Developer mode, which *Load unpacked* requires anyway.
 
 **Build:** `pnpm install`, then `pnpm build:mv3` (Chrome/Edge → `dist-mv3`) or `pnpm build` (Firefox → `dist`).
-**Release:** `scripts/fork-release.sh vX.Y.Z-github.N` builds both with the tag baked in and writes the zips to `release/`; attach them to a GitHub release with that tag.
+**Release:** `scripts/fork-release.sh vX.Y.Z-github.N` builds both with the tag baked in and writes the zips to `release/`; attach them to a GitHub release with that tag. The Chrome/Edge zip also holds an empty `.nomedia`: on an Android phone (Vivaldi loads the unzipped folder from Documents) it keeps gallery apps from listing the extension's icons as pictures.
 
 ---
 
