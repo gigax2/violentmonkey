@@ -58,7 +58,29 @@ function buildManifest(base) {
     data.name = name;
     data[MV3 ? 'action' : 'browser_action'].default_title = name;
   }
+  if (process.env.FORK_CWS) forkStoreManifest(data);
   return data;
+}
+
+/**
+ * Fork: the private Chrome Web Store item "Gigamonkey" (scripts/fork-release.sh, tools/chrome-web-store).
+ * Its own name, so it isn't taken for upstream's store items, and a 4-part version: the store wants
+ * a higher one for every upload, while 2.50.7 stays the same across the fork's releases.
+ */
+function forkStoreManifest(data) {
+  const tag = process.env.FORK_RELEASE || '';
+  const n = tag.match(/^v\d+\.\d+\.\d+-github\.(\d+)$/)?.[1];
+  if (!MV3 || !n) throw new Error('FORK_CWS needs MV3=1 and FORK_RELEASE=vX.Y.Z-github.N');
+  const name = 'Gigamonkey';
+  data.name = name;
+  data.action.default_title = name;
+  data.description = 'Unofficial fork of Violentmonkey, the userscript manager.'
+    + ' Also installs and updates scripts from your private GitHub repos.';
+  data.version = `${data.version}.${n}`;
+  data.version_name = tag.slice(1);
+  // Only the OAuth sync services use it (Dropbox, Google Drive, OneDrive). They need client IDs that
+  // only upstream's builds have, so the fork doesn't offer them.
+  data.permissions = data.permissions.filter(p => p !== 'identity');
 }
 
 function buildUpdatesList(version, url) {

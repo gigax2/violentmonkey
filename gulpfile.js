@@ -63,7 +63,10 @@ async function createIcons() {
   const ALPHA = 0.5;
   const dist = `${DIST}/public/images`;
   await fs.mkdir(dist, { recursive: true });
-  const icon = Sharp(`src/resources/icon${isBeta() ? '-beta' : ''}.png`);
+  // Fork: the Chrome Web Store build ("Gigamonkey", scripts/fork-release.sh) has its own icon
+  const icon = process.env.FORK_CWS
+    ? Sharp('src/resources/icon-gigamonkey.svg', { density: 288 }) // 64px viewBox -> 256px
+    : Sharp(`src/resources/icon${isBeta() ? '-beta' : ''}.png`);
   const gray = icon.clone().grayscale();
   const transparent = icon.clone().composite([{
     input: Buffer.from([255, 255, 255, 256 * ALPHA]),
@@ -166,6 +169,7 @@ const pack = gulp.parallel(createIcons, copyI18n, ...MV3 ? [manifest] : []);
 
 exports.clean = clean;
 exports.manifest = manifest;
+exports.icons = createIcons; // fork: scripts/fork-release.sh redoes them for the Chrome Web Store zip
 exports.dev = gulp.parallel(gulp.series(pack, watch), jsDev);
 exports.build = gulp.series(clean, gulp.parallel(pack, jsProd));
 exports.i18n = updateI18n;

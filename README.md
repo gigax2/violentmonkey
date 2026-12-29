@@ -2,7 +2,7 @@
 
 > **This is a fork** of [violentmonkey/violentmonkey](https://github.com/violentmonkey/violentmonkey) with one addition:
 > a **GitHub token for private repos** setting, so scripts can be installed and auto-updated from private GitHub repositories.
-> Downloads: [Releases](https://github.com/gigax2/violentmonkey/releases).
+> Downloads: [Releases](https://github.com/gigax2/violentmonkey/releases). Also a private Chrome Web Store item, *Gigamonkey* (see below).
 
 ## What the fork changes
 
@@ -21,7 +21,7 @@
 The stored script URLs stay as written; only the request is rewritten. A temporary `?token=` from GitHub's *Raw* button is dropped in favor of the saved token, so updates keep working after it expires.
 
 **Security**
-- The token is sent only to `github.com`, `raw.githubusercontent.com` and `api.github.com`, for requests made by the extension itself (installs, update checks, `@require`/`@resource`). It is never added to `GM_xmlhttpRequest` or exposed to userscripts.
+- The token is sent only to GitHub's servers `raw.githubusercontent.com` and `api.github.com` (`github.com` links are rewritten to one of them), for requests made by the extension itself (installs, update checks, `@require`/`@resource`, the *Check* button). It is never added to `GM_xmlhttpRequest` or exposed to userscripts.
 - Release asset downloads redirect to a storage host; the browser drops the `Authorization` header on that cross-origin redirect.
 - URLs with their own credentials (`https://user:pass@...`) are left alone.
 - The token is left out of backup exports (`Export to zip`).
@@ -44,6 +44,10 @@ Edge and Chrome never update an unpacked extension by themselves, so the fork ha
 
 **Build:** `pnpm install`, then `pnpm build:mv3` (Chrome/Edge → `dist-mv3`) or `pnpm build` (Firefox → `dist`).
 **Release:** `scripts/fork-release.sh vX.Y.Z-github.N` builds both with the tag baked in and writes the zips to `release/`; attach them to a GitHub release with that tag. The Chrome/Edge zip also holds an empty `.nomedia`: on an Android phone (Vivaldi loads the unzipped folder from Documents) it keeps gallery apps from listing the extension's icons as pictures.
+
+### Chrome Web Store: "Gigamonkey" (private)
+
+The fork is also a private Chrome Web Store item named **Gigamonkey**, which only its trusted testers can see and install. It gets its own name and icon so it can't be taken for upstream's store items. The store updates it by itself, so the Windows updater isn't needed there. `scripts/fork-release.sh` makes its zip too (`…-chrome-web-store.zip`): the Chrome/Edge build with its own name, icon (`src/resources/icon-gigamonkey.svg`) and version `X.Y.Z.N`. It has no `identity` permission and no updater files. Listing texts, privacy answers and upload steps: [`tools/chrome-web-store/`](tools/chrome-web-store/README.md). Privacy policy: [`PRIVACY.md`](PRIVACY.md).
 
 ---
 

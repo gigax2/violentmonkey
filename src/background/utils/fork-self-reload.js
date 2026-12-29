@@ -7,9 +7,11 @@
 const FILE = 'fork-release.txt';
 const ALARM = 'forkSelfReload';
 const PERIOD_MIN = 10;
+// A store adds update_url when it installs an extension. Such a copy is updated by the store, never on disk.
+const isActive = () => __.FORK_RELEASE && !chrome.runtime.getManifest().update_url;
 
 export async function checkForkRelease() {
-  if (!__.FORK_RELEASE) return;
+  if (!isActive()) return;
   let onDisk;
   try {
     const res = await fetch(chrome.runtime.getURL(FILE), { cache: 'no-store' });
@@ -24,7 +26,7 @@ export async function checkForkRelease() {
 }
 
 export function initForkSelfReload() {
-  if (!__.FORK_RELEASE) return;
+  if (!isActive()) return;
   chrome.alarms.onAlarm.addListener(({ name }) => name === ALARM && checkForkRelease());
   checkForkRelease();
   // Delayed so that clearAll() in on-installed.js doesn't remove it right after an install

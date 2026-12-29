@@ -31,11 +31,14 @@ const MAIN = `${extensionManifest.name} ${__.VM_VER}`;
 const DETAILS = __.MV3 ? 'MV3' + __.VM_VER_COMMIT : __.VM_VER_COMMIT.slice(1);
 const language = browser.i18n.getUILanguage();
 const GITHUB = 'https://github.com/violentmonkey/violentmonkey/';
+// fork: its own repo and privacy policy (PRIVACY.md), upstream's links for the rest
+const FORK = 'https://github.com/gigax2/violentmonkey';
 const LINKS = {
+  [FORK]: 'Fork of Violentmonkey with a GitHub token for private repos',
   [VM_HOME]: i18n('labelHomepage'),
   [GITHUB + 'issues']: i18n('labelFeedback'),
   [GITHUB + 'graphs/contributors']: i18n('labelContributors'),
-  [VM_HOME + 'privacy/']: i18n('labelPrivacyPolicy'),
+  [FORK + '/blob/github-token-private-repos/PRIVACY.md']: i18n('labelPrivacyPolicy'),
 };
 </script>
 

@@ -59,8 +59,8 @@
                   v-text="githubDraft.trim() === githubToken ? 'Check' : 'Save'"/>
         </div>
         <span v-if="githubStatus" :class="githubStatus.cls" v-text="githubStatus.text"/>
-        <small class="vm-github-hint">Sent only to github.com, raw.githubusercontent.com and
-          api.github.com when installing or updating scripts (incl. @require/@resource).
+        <small class="vm-github-hint">Sent only to GitHub (raw.githubusercontent.com and
+          api.github.com) when installing or updating scripts (incl. @require/@resource) and on Check.
           Needs read access to repository contents. Not included in exports.</small>
       </div>
     </section>
