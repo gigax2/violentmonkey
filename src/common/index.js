@@ -99,7 +99,15 @@ export const isCdnUrlRe = regex('i')`^https://(
 export const isDataUri = /*@__PURE__*/isDataUriRe.test.bind(isDataUriRe);
 /** @return {URL | false | void} */
 export const isValidHttpUrl = url => isHttpOrHttpsRe.test(url) && tryUrl(url);
-export const isRemote = url => url && !isLocalUrlRe.test(decodeURI(url));
+export const isRemote = url => url && !isLocalUrlRe.test(tryDecodeURI(url));
+/** decodeURI throws on a stray `%` and on non-UTF8 sequences, both are valid in a URL */
+export const tryDecodeURI = (url, isComponent) => {
+  try {
+    return isComponent ? decodeURIComponent(url) : decodeURI(url);
+  } catch {
+    return url;
+  }
+};
 
 /** @type {Set<Promise>} */
 const alivePromises = (__.DEV || __.DEBUG) && __.SW && (global.alivePromises = new Set());
@@ -133,12 +141,12 @@ export async function getTab(tabId) {
 /** @return {Promise<chrome.tabs.Tab | void>} */
 export async function getActiveTab(windowId) {
   let res = { active: true };
-  if (windowId != null) res[kWindowId] = windowId; // not supported in Kiwi
+  if (windowId != null) res.windowId = windowId; // not supported in Kiwi
   else res.currentWindow = true;
   [res] = await browser.tabs.query(res);
   // Chrome bug workaround when an undocked devtools window is focused
   if (!res && browserWindows && (res = await browserWindows.getCurrent().catch(noop))) {
-    [res] = await browser.tabs.query({ active: true, [kWindowId]: res.id });
+    [res] = await browser.tabs.query({ active: true, windowId: res.id });
   }
   return res;
 }

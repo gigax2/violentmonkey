@@ -189,7 +189,7 @@ const currentObservables = {
 };
 const cutLength = s => (s.length > MAX_LENGTH ? s.slice(0, MAX_LENGTH) : s);
 /** Uses a negative tabId which is recognized in bg::values.js */
-const fakeSender = () => ({ tab: { id: Math.random() - 2 }, [kFrameId]: 0 });
+const fakeSender = () => ({ tab: { id: Math.random() - 2 }, frameId: 0 });
 const conditionNotEdit = { condition: '!edit' };
 const onFocus = evt => keyboardService.setContext('edit', 'selectionEnd' in evt.target);
 
@@ -501,7 +501,9 @@ function onChange(isChanged, str = cm.getValue()) {
   try {
     if (cur.isAll && !/^\s*{/.test(str)) throw 'Expected { at position 0';
     if (cur.jsonPaused) return;
-    cur.jsonValue = cur.isStr && editAsString.value ? str : JSON.parse(str);
+    cur.jsonValue = cur.isStr && editAsString.value ? str
+      : str ? JSON.parse(str)
+        : undefined;
   } catch (e) {
     const re = /(position\s+)(\d+)|$/;
     const pos = cm.posFromIndex(+`${e}`.match(re)[2] || 0);
