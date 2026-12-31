@@ -65,7 +65,8 @@ function buildManifest(base) {
 /**
  * Fork: the private Chrome Web Store item "Gigamonkey" (scripts/fork-release.sh, tools/chrome-web-store).
  * Its own name, so it isn't taken for upstream's store items, and a 4-part version: the store wants
- * a higher one for every upload, while 2.50.7 stays the same across the fork's releases.
+ * a higher one for every upload, while upstream's version (e.g. 2.50.8) stays the same across the
+ * fork's releases on it.
  */
 function forkStoreManifest(data) {
   const tag = process.env.FORK_RELEASE || '';
